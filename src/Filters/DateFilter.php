@@ -6,6 +6,7 @@ namespace ModusDigital\LivewireDatatables\Filters;
 
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 
 class DateFilter extends Filter
 {
@@ -45,8 +46,8 @@ class DateFilter extends Filter
     }
 
     /**
-     * @param  Builder<\Illuminate\Database\Eloquent\Model>  $query
-     * @return Builder<\Illuminate\Database\Eloquent\Model>
+     * @param  Builder<Model>  $query
+     * @return Builder<Model>
      */
     public function apply(Builder $query, mixed $value): Builder
     {
@@ -92,8 +93,8 @@ class DateFilter extends Filter
     /**
      * Apply filter to a direct model attribute.
      *
-     * @param  Builder<\Illuminate\Database\Eloquent\Model>  $query
-     * @return Builder<\Illuminate\Database\Eloquent\Model>
+     * @param  Builder<Model>  $query
+     * @return Builder<Model>
      */
     protected function applyDirectAttributeFilter(Builder $query, string $attributeField, mixed $value): Builder
     {
@@ -117,8 +118,8 @@ class DateFilter extends Filter
     /**
      * Apply filter to a relationship field, handling model attributes.
      *
-     * @param  Builder<\Illuminate\Database\Eloquent\Model>  $query
-     * @return Builder<\Illuminate\Database\Eloquent\Model>
+     * @param  Builder<Model>  $query
+     * @return Builder<Model>
      */
     protected function applyRelationshipFilter(Builder $query, mixed $value): Builder
     {
@@ -154,10 +155,10 @@ class DateFilter extends Filter
     /**
      * Apply filter to a model attribute in a relationship.
      *
-     * @param  Builder<\Illuminate\Database\Eloquent\Model>  $query
-     * @return Builder<\Illuminate\Database\Eloquent\Model>
+     * @param  Builder<Model>  $query
+     * @return Builder<Model>
      */
-    protected function applyAttributeFilter(Builder $query, string $relation, string $attributeField, \Illuminate\Database\Eloquent\Model $relatedModel, mixed $value): Builder
+    protected function applyAttributeFilter(Builder $query, string $relation, string $attributeField, Model $relatedModel, mixed $value): Builder
     {
         // Set flag to indicate that attribute filtering is needed
         $this->requiresAttributeFiltering = true;

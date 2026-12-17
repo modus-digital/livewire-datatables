@@ -2,10 +2,11 @@
 
 declare(strict_types=1);
 
+use Illuminate\Database\Eloquent\Model;
 use ModusDigital\LivewireDatatables\Columns\Column;
 use ModusDigital\LivewireDatatables\Livewire\Table;
 
-class HSUser extends \Illuminate\Database\Eloquent\Model
+class HSUser extends Model
 {
     protected $table = 'users';
 
@@ -20,7 +21,7 @@ class HSUser extends \Illuminate\Database\Eloquent\Model
     }
 }
 
-class HSAccount extends \Illuminate\Database\Eloquent\Model
+class HSAccount extends Model
 {
     protected $table = 'accounts';
 }

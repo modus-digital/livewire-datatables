@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace ModusDigital\LivewireDatatables\Concerns;
 
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\HtmlString;
+use Illuminate\Support\Str;
 use ModusDigital\LivewireDatatables\Columns\Column;
 
 trait HasColumns
@@ -164,7 +168,7 @@ trait HasColumns
      * Check if a field is a model attribute (accessor) rather than a database column.
      * Enhanced version with improved detection and caching for performance.
      */
-    protected function isModelAttribute(\Illuminate\Database\Eloquent\Model $model, string $field): bool
+    protected function isModelAttribute(Model $model, string $field): bool
     {
         $modelClass = get_class($model);
         $cacheKey = $modelClass . '::' . $field;
@@ -178,7 +182,7 @@ trait HasColumns
 
         try {
             // 1. Check if it's an accessor method (old Laravel syntax)
-            $accessorMethod = 'get' . \Illuminate\Support\Str::studly($field) . 'Attribute';
+            $accessorMethod = 'get' . Str::studly($field) . 'Attribute';
             if (method_exists($model, $accessorMethod)) {
                 $isAttribute = true;
             }
@@ -217,7 +221,7 @@ trait HasColumns
                     }
                 } catch (\ReflectionException $e) {
                     // Log the error but don't fail
-                    \Illuminate\Support\Facades\Log::debug('Reflection error in attribute detection', [
+                    Log::debug('Reflection error in attribute detection', [
                         'model' => $modelClass,
                         'field' => $field,
                         'error' => $e->getMessage(),
@@ -249,7 +253,7 @@ trait HasColumns
 
         } catch (\Throwable $e) {
             // Log error and return false as fallback
-            \Illuminate\Support\Facades\Log::warning('Error in attribute detection', [
+            Log::warning('Error in attribute detection', [
                 'model' => $modelClass,
                 'field' => $field,
                 'error' => $e->getMessage(),
@@ -271,9 +275,9 @@ trait HasColumns
      *
      * @param  array<int, string>  $columns
      */
-    protected function hasModelColumns(\Illuminate\Database\Eloquent\Model $model, array $columns): bool
+    protected function hasModelColumns(Model $model, array $columns): bool
     {
-        $schema = \Illuminate\Support\Facades\Schema::connection($model->getConnectionName());
+        $schema = Schema::connection($model->getConnectionName());
         $tableColumns = $schema->getColumnListing($model->getTable());
 
         return empty(array_diff($columns, $tableColumns));
@@ -282,7 +286,7 @@ trait HasColumns
     /**
      * Get the related model for a relationship field.
      */
-    protected function getRelatedModel(string $relationshipPath): ?\Illuminate\Database\Eloquent\Model
+    protected function getRelatedModel(string $relationshipPath): ?Model
     {
         $parts = explode('.', $relationshipPath);
         if (count($parts) < 2) {
@@ -305,7 +309,7 @@ trait HasColumns
      * Get the value of a model attribute dynamically.
      * This works for any Laravel model attribute (accessor, appended, cast, etc.).
      */
-    protected function getModelAttributeValue(\Illuminate\Database\Eloquent\Model $model, string $attribute): mixed
+    protected function getModelAttributeValue(Model $model, string $attribute): mixed
     {
         return $model->getAttribute($attribute);
     }
@@ -313,19 +317,19 @@ trait HasColumns
     /**
      * Check if a field is a database column (not an attribute).
      */
-    protected function isDatabaseColumn(\Illuminate\Database\Eloquent\Model $model, string $field): bool
+    protected function isDatabaseColumn(Model $model, string $field): bool
     {
         try {
             $connectionName = $model->getConnectionName();
             $tableName = $model->getTable();
 
-            $schema = \Illuminate\Support\Facades\Schema::connection($connectionName);
+            $schema = Schema::connection($connectionName);
             $tableColumns = $schema->getColumnListing($tableName);
 
             return in_array($field, $tableColumns);
         } catch (\Throwable $e) {
             // Log error and return false as fallback
-            \Illuminate\Support\Facades\Log::warning('Error checking database column', [
+            Log::warning('Error checking database column', [
                 'model' => get_class($model),
                 'field' => $field,
                 'error' => $e->getMessage(),
@@ -367,7 +371,7 @@ trait HasColumns
 
         } catch (\Throwable $e) {
             // Log error and return false as fallback
-            \Illuminate\Support\Facades\Log::warning('Error in relationship attribute detection', [
+            Log::warning('Error in relationship attribute detection', [
                 'relationshipPath' => $relationshipPath,
                 'error' => $e->getMessage(),
             ]);
@@ -393,7 +397,7 @@ trait HasColumns
 
             return $this->isModelAttribute($model, $field);
         } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::warning('Error in field attribute detection', [
+            Log::warning('Error in field attribute detection', [
                 'field' => $field,
                 'error' => $e->getMessage(),
             ]);

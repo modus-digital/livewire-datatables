@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace ModusDigital\LivewireDatatables\Filters;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 abstract class Filter
 {
@@ -110,10 +114,10 @@ abstract class Filter
      * Enhanced method to check if a field is a model attribute.
      * Uses the same logic as HasColumns trait for consistency.
      */
-    protected function isFieldAttribute(\Illuminate\Database\Eloquent\Model $model, string $field): bool
+    protected function isFieldAttribute(Model $model, string $field): bool
     {
         // Check if it's an accessor method (old Laravel syntax)
-        $accessorMethod = 'get' . \Illuminate\Support\Str::studly($field) . 'Attribute';
+        $accessorMethod = 'get' . Str::studly($field) . 'Attribute';
         if (method_exists($model, $accessorMethod)) {
             return true;
         }
@@ -150,7 +154,7 @@ abstract class Filter
                 }
             } catch (\ReflectionException $e) {
                 // Log the error but don't fail
-                \Illuminate\Support\Facades\Log::debug('Reflection error in filter attribute detection', [
+                Log::debug('Reflection error in filter attribute detection', [
                     'model' => get_class($model),
                     'field' => $field,
                     'error' => $e->getMessage(),
@@ -164,19 +168,19 @@ abstract class Filter
     /**
      * Check if a field is a database column.
      */
-    protected function isDatabaseColumn(\Illuminate\Database\Eloquent\Model $model, string $field): bool
+    protected function isDatabaseColumn(Model $model, string $field): bool
     {
         try {
             $connectionName = $model->getConnectionName();
             $tableName = $model->getTable();
 
-            $schema = \Illuminate\Support\Facades\Schema::connection($connectionName);
+            $schema = Schema::connection($connectionName);
             $tableColumns = $schema->getColumnListing($tableName);
 
             return in_array($field, $tableColumns);
         } catch (\Throwable $e) {
             // Log error and return false as fallback
-            \Illuminate\Support\Facades\Log::warning('Error checking database column in filter', [
+            Log::warning('Error checking database column in filter', [
                 'model' => get_class($model),
                 'field' => $field,
                 'error' => $e->getMessage(),
@@ -187,8 +191,8 @@ abstract class Filter
     }
 
     /**
-     * @param  Builder<\Illuminate\Database\Eloquent\Model>  $query
-     * @return Builder<\Illuminate\Database\Eloquent\Model>
+     * @param  Builder<Model>  $query
+     * @return Builder<Model>
      */
     abstract public function apply(Builder $query, mixed $value): Builder;
 

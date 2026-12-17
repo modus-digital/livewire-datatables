@@ -5,6 +5,11 @@ declare(strict_types=1);
 namespace ModusDigital\LivewireDatatables\Concerns;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Livewire\Attributes\Url;
 
 trait HasSorting
@@ -56,8 +61,8 @@ trait HasSorting
      * Apply sorting to the query.
      * Enhanced version with attribute detection to prevent SQL errors.
      *
-     * @param  Builder<\Illuminate\Database\Eloquent\Model>  $query
-     * @return Builder<\Illuminate\Database\Eloquent\Model>
+     * @param  Builder<Model>  $query
+     * @return Builder<Model>
      */
     public function applySorting(Builder $query): Builder
     {
@@ -118,8 +123,8 @@ trait HasSorting
     /**
      * Apply sorting with relationship handling.
      *
-     * @param  Builder<\Illuminate\Database\Eloquent\Model>  $query
-     * @return Builder<\Illuminate\Database\Eloquent\Model>
+     * @param  Builder<Model>  $query
+     * @return Builder<Model>
      */
     protected function applySortingWithRelationship(Builder $query, string $relationship, string $sortDirection): Builder
     {
@@ -144,11 +149,11 @@ trait HasSorting
 
             // Only add JOIN if it hasn't been added already
             if (! isset($this->joinedTables[$relationTable])) {
-                if ($relationInstance instanceof \Illuminate\Database\Eloquent\Relations\BelongsTo) {
+                if ($relationInstance instanceof BelongsTo) {
                     $foreignKey = $relationInstance->getForeignKeyName();
                     $ownerKey = $relationInstance->getOwnerKeyName();
                     $query->leftJoin($relationTable, $model->getTable() . '.' . $foreignKey, '=', $relationTable . '.' . $ownerKey);
-                } elseif ($relationInstance instanceof \Illuminate\Database\Eloquent\Relations\HasOne || $relationInstance instanceof \Illuminate\Database\Eloquent\Relations\HasMany) {
+                } elseif ($relationInstance instanceof HasOne || $relationInstance instanceof HasMany) {
                     $foreignKey = $relationInstance->getForeignKeyName();
                     $localKey = $relationInstance->getLocalKeyName();
                     $query->leftJoin($relationTable, $relationTable . '.' . $foreignKey, '=', $model->getTable() . '.' . $localKey);
@@ -170,11 +175,11 @@ trait HasSorting
      * Since attributes are computed in PHP, we can't sort them in SQL.
      * We'll set a flag to indicate that attribute sorting is needed.
      *
-     * @param  Builder<\Illuminate\Database\Eloquent\Model>  $query
-     * @param  \Illuminate\Database\Eloquent\Relations\Relation<\Illuminate\Database\Eloquent\Model, \Illuminate\Database\Eloquent\Model, mixed>  $relationInstance
-     * @return Builder<\Illuminate\Database\Eloquent\Model>
+     * @param  Builder<Model>  $query
+     * @param  Relation<Model, Model, mixed>  $relationInstance
+     * @return Builder<Model>
      */
-    protected function applySortingWithAttribute(Builder $query, \Illuminate\Database\Eloquent\Relations\Relation $relationInstance, string $attributeField, string $sortDirection): Builder
+    protected function applySortingWithAttribute(Builder $query, Relation $relationInstance, string $attributeField, string $sortDirection): Builder
     {
         // Set flag to indicate that attribute sorting is needed
         $this->requiresAttributeSorting = true;

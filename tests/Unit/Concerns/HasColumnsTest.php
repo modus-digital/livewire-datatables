@@ -2,11 +2,17 @@
 
 declare(strict_types=1);
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Illuminate\Support\HtmlString;
 use ModusDigital\LivewireDatatables\Columns\Column;
+use ModusDigital\LivewireDatatables\Columns\IconColumn;
+use ModusDigital\LivewireDatatables\Columns\ImageColumn;
+use ModusDigital\LivewireDatatables\Columns\TextColumn;
+use ModusDigital\LivewireDatatables\Concerns\HasColumns;
 use ModusDigital\LivewireDatatables\Livewire\Table;
 
-class DummyUserModel extends \Illuminate\Database\Eloquent\Model
+class DummyUserModel extends Model
 {
     protected $table = 'users';
 
@@ -21,7 +27,7 @@ class DummyUserModel extends \Illuminate\Database\Eloquent\Model
     }
 }
 
-class DummyAccountModel extends \Illuminate\Database\Eloquent\Model
+class DummyAccountModel extends Model
 {
     protected $table = 'accounts';
 
@@ -47,7 +53,7 @@ class DummyHasColumnsTable extends Table
 }
 
 beforeEach(function () {
-    ModusDigital\LivewireDatatables\Concerns\HasColumns::clearAttributeDetectionCache();
+    HasColumns::clearAttributeDetectionCache();
 });
 
 it('getColumns cache en hidden filtering', function () {
@@ -114,7 +120,7 @@ it('renderCell escapes output of format callbacks unless html is opted in', func
 
     $plain = Column::make('first_name')->format(fn ($value) => "<b>{$value}</b>");
     $html = Column::make('first_name')->format(fn ($value) => "<b>{$value}</b>")->html();
-    $htmlString = Column::make('first_name')->format(fn ($value) => new \Illuminate\Support\HtmlString("<i>{$value}</i>"));
+    $htmlString = Column::make('first_name')->format(fn ($value) => new HtmlString("<i>{$value}</i>"));
 
     expect((string) $table->renderCell($plain, $record))->toBe('&lt;b&gt;Jane&lt;/b&gt;')
         ->and((string) $table->renderCell($html, $record))->toBe('<b>Jane</b>')
@@ -127,9 +133,9 @@ it('renderCell escapes data inside badge, icon and image columns', function () {
     $record->first_name = '<img src=x onerror=alert(1)>';
     $record->count = '<script>1</script>';
 
-    $badge = (string) $table->renderCell(\ModusDigital\LivewireDatatables\Columns\TextColumn::make('first_name')->badge(), $record);
-    $image = (string) $table->renderCell(\ModusDigital\LivewireDatatables\Columns\ImageColumn::make('first_name'), $record);
-    $icon = (string) $table->renderCell(\ModusDigital\LivewireDatatables\Columns\IconColumn::make('first_name')->icon('fa-x')->count('count'), $record);
+    $badge = (string) $table->renderCell(TextColumn::make('first_name')->badge(), $record);
+    $image = (string) $table->renderCell(ImageColumn::make('first_name'), $record);
+    $icon = (string) $table->renderCell(IconColumn::make('first_name')->icon('fa-x')->count('count'), $record);
 
     expect($badge)->toContain('<span')->not->toContain('<img src=x')
         ->and($image)->toStartWith('<img src="')->not->toContain('<img src=x')

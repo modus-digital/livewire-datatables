@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Model;
 use Livewire\Livewire;
 use ModusDigital\LivewireDatatables\Columns\Column;
 use ModusDigital\LivewireDatatables\Filters\DateFilter;
@@ -9,7 +11,7 @@ use ModusDigital\LivewireDatatables\Filters\SelectFilter;
 use ModusDigital\LivewireDatatables\Filters\TextFilter;
 use ModusDigital\LivewireDatatables\Livewire\Table;
 
-class ITUser extends \Illuminate\Database\Eloquent\Model
+class ITUser extends Model
 {
     protected $table = 'users';
 
@@ -26,7 +28,7 @@ class ITUser extends \Illuminate\Database\Eloquent\Model
     }
 }
 
-class ITAccount extends \Illuminate\Database\Eloquent\Model
+class ITAccount extends Model
 {
     protected $table = 'accounts';
 
@@ -65,7 +67,7 @@ class ITTable extends Table
         ];
     }
 
-    public function render(): \Illuminate\Contracts\View\View
+    public function render(): View
     {
         return view('tests::blank', ['rows' => $this->getRows()]);
     }
