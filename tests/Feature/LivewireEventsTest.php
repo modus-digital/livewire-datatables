@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Model;
 use Livewire\Livewire;
 use ModusDigital\LivewireDatatables\Livewire\Table;
 
-class EventUserModel extends \Illuminate\Database\Eloquent\Model
+class EventUserModel extends Model
 {
     protected $table = 'users';
 }
@@ -14,7 +16,7 @@ class EventTable extends Table
 {
     protected string $model = EventUserModel::class;
 
-    public function render(): \Illuminate\Contracts\View\View
+    public function render(): View
     {
         return view('tests::blank');
     }

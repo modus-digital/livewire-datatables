@@ -3,12 +3,13 @@
 declare(strict_types=1);
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use ModusDigital\LivewireDatatables\Filters\DateFilter;
 use ModusDigital\LivewireDatatables\Filters\SelectFilter;
 use ModusDigital\LivewireDatatables\Filters\TextFilter;
 use ModusDigital\LivewireDatatables\Livewire\Table;
 
-class FiltersUser extends \Illuminate\Database\Eloquent\Model
+class FiltersUser extends Model
 {
     protected $table = 'users';
 
@@ -23,7 +24,7 @@ class FiltersUser extends \Illuminate\Database\Eloquent\Model
     }
 }
 
-class FiltersCompany extends \Illuminate\Database\Eloquent\Model
+class FiltersCompany extends Model
 {
     protected $table = 'companies';
 
@@ -62,7 +63,7 @@ it('applyFilters slaat lege waarden over en gebruikt data_get voor dot notatie',
     ];
 
     $query = $table->getModel()->newQuery();
-    $spy = \Mockery::spy($query);
+    $spy = Mockery::spy($query);
 
     $result = $table->applyFilters($query);
 

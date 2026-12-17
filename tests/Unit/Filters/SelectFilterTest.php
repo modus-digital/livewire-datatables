@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
+use Illuminate\Database\Eloquent\Model;
 use ModusDigital\LivewireDatatables\Filters\SelectFilter;
 
-class SFUser extends \Illuminate\Database\Eloquent\Model
+class SFUser extends Model
 {
     protected $table = 'users';
 
@@ -19,7 +20,7 @@ class SFUser extends \Illuminate\Database\Eloquent\Model
     }
 }
 
-class SFTeam extends \Illuminate\Database\Eloquent\Model
+class SFTeam extends Model
 {
     protected $table = 'teams';
 

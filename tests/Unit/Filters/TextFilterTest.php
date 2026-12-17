@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
+use Illuminate\Database\Eloquent\Model;
 use ModusDigital\LivewireDatatables\Filters\TextFilter;
 
-class TFUser extends \Illuminate\Database\Eloquent\Model
+class TFUser extends Model
 {
     protected $table = 'users';
 
@@ -19,7 +20,7 @@ class TFUser extends \Illuminate\Database\Eloquent\Model
     }
 }
 
-class TFAccount extends \Illuminate\Database\Eloquent\Model
+class TFAccount extends Model
 {
     protected $table = 'accounts';
 

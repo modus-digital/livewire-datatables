@@ -35,6 +35,8 @@ class Column
 
     protected ?string $view = null;
 
+    protected bool $html = false;
+
     /**
      * Create a new Column instance.
      *
@@ -205,6 +207,22 @@ class Column
         $this->view = $view;
 
         return $this;
+    }
+
+    /**
+     * Render the cell value as raw HTML instead of escaped text.
+     * Only use this when the value is trusted or already sanitized.
+     */
+    public function html(bool $html = true): self
+    {
+        $this->html = $html;
+
+        return $this;
+    }
+
+    public function isHtml(): bool
+    {
+        return $this->html;
     }
 
     /**

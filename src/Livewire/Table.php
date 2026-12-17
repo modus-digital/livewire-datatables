@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace ModusDigital\LivewireDatatables\Livewire;
 
+use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Log;
 use Livewire\Attributes\Url;
 use Livewire\Component;
+use ModusDigital\LivewireDatatables\Columns\Column;
 use ModusDigital\LivewireDatatables\Concerns\HasActions;
 use ModusDigital\LivewireDatatables\Concerns\HasColumns;
 use ModusDigital\LivewireDatatables\Concerns\HasFilters;
@@ -155,7 +159,7 @@ abstract class Table extends Component
      *
      * @param  Builder<Model>  $query
      */
-    protected function applySearchToRelationship(Builder $query, \ModusDigital\LivewireDatatables\Columns\Column $column): void
+    protected function applySearchToRelationship(Builder $query, Column $column): void
     {
         // Get the relationship path from the field (using dot notation)
         $relationshipPath = $column->getField();
@@ -193,7 +197,7 @@ abstract class Table extends Component
      *
      * @param  Builder<Model>  $query
      */
-    protected function applyAttributeSearch(Builder $query, string $relation, string $attributeField, \Illuminate\Database\Eloquent\Model $relatedModel): void
+    protected function applyAttributeSearch(Builder $query, string $relation, string $attributeField, Model $relatedModel): void
     {
         // For model attributes, we can't reliably search in SQL
         // We'll fall back to a best-effort approach using whereHas
@@ -318,19 +322,19 @@ abstract class Table extends Component
     protected function matchesDateAttributeFilter(mixed $attributeValue, mixed $filterValue, string $operator): bool
     {
         try {
-            $attributeDate = \Carbon\Carbon::parse($attributeValue);
+            $attributeDate = Carbon::parse($attributeValue);
 
             // Handle date range filtering
             if (is_array($filterValue)) {
                 $fromOk = true;
                 if (! empty($filterValue['from'])) {
-                    $fromDate = \Carbon\Carbon::parse($filterValue['from'])->startOfDay();
+                    $fromDate = Carbon::parse($filterValue['from'])->startOfDay();
                     $fromOk = $attributeDate->greaterThanOrEqualTo($fromDate);
                 }
 
                 $toOk = true;
                 if (! empty($filterValue['to'])) {
-                    $toDate = \Carbon\Carbon::parse($filterValue['to'])->endOfDay();
+                    $toDate = Carbon::parse($filterValue['to'])->endOfDay();
                     $toOk = $attributeDate->lessThanOrEqualTo($toDate);
                 }
 
@@ -338,13 +342,13 @@ abstract class Table extends Component
             }
 
             // Handle single date filtering
-            $filterDate = \Carbon\Carbon::parse($filterValue);
+            $filterDate = Carbon::parse($filterValue);
 
             return $attributeDate->isSameDay($filterDate);
 
         } catch (\Throwable $e) {
             // Log error and return false as fallback
-            \Illuminate\Support\Facades\Log::warning('Error in date attribute filtering', [
+            Log::warning('Error in date attribute filtering', [
                 'attributeValue' => $attributeValue,
                 'filterValue' => $filterValue,
                 'error' => $e->getMessage(),
@@ -476,7 +480,7 @@ abstract class Table extends Component
     /**
      * Render the component.
      */
-    public function render(): \Illuminate\Contracts\View\View
+    public function render(): View
     {
         /** @var view-string $view */
         $view = 'livewire-datatables::table';

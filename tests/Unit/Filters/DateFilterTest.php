@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
+use Illuminate\Database\Eloquent\Model;
 use ModusDigital\LivewireDatatables\Filters\DateFilter;
 
-class DFUser extends \Illuminate\Database\Eloquent\Model
+class DFUser extends Model
 {
     protected $table = 'users';
 
@@ -19,7 +20,7 @@ class DFUser extends \Illuminate\Database\Eloquent\Model
     }
 }
 
-class DFCompany extends \Illuminate\Database\Eloquent\Model
+class DFCompany extends Model
 {
     protected $table = 'companies';
 

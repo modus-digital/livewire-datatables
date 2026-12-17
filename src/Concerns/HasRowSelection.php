@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace ModusDigital\LivewireDatatables\Concerns;
 
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
+
 trait HasRowSelection
 {
     /** @var array<int|string> */
@@ -127,13 +131,13 @@ trait HasRowSelection
 
         // Handle Collection type
         if (method_exists($rows, 'pluck') && ! method_exists($rows, 'items')) {
-            /** @var \Illuminate\Support\Collection<int, \Illuminate\Database\Eloquent\Model> $rows */
+            /** @var Collection<int, Model> $rows */
             return $rows->map->getKey()->toArray();
         }
 
         // Handle LengthAwarePaginator type
         if (method_exists($rows, 'items')) {
-            /** @var \Illuminate\Contracts\Pagination\LengthAwarePaginator<int, \Illuminate\Database\Eloquent\Model> $rows */
+            /** @var LengthAwarePaginator<int, Model> $rows */
             return collect($rows->items())->map->getKey()->toArray();
         }
 

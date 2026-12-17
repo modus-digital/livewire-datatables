@@ -2,6 +2,16 @@
 
 All notable changes to `livewire-datatables` will be documented in this file.
 
+## Unreleased
+
+### Security
+
+* **Breaking**: cell values are now HTML-escaped by default. Previously the output of `Column::getValue()` and `->format()` was rendered unescaped, which allowed stored XSS through database content.
+  * Opt in to raw HTML per column with `->html()`, or return an `Illuminate\Support\HtmlString` from `->format()`.
+  * Custom views (`->view()`), badges, `IconColumn` and `ImageColumn` keep rendering markup; values inside them (badge text, icon count, image `src`) are escaped.
+  * `Action::icon()` now escapes plain strings. Pass an `HtmlString` for trusted SVG markup.
+  * `Table::renderCell()` now returns an `Htmlable`.
+
 ## 1.2.3 - 2025-07-09
 
 ### What's Changed

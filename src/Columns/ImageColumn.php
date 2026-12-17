@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ModusDigital\LivewireDatatables\Columns;
 
 use Closure;
+use Illuminate\Support\HtmlString;
 
 class ImageColumn extends Column
 {
@@ -37,6 +38,6 @@ class ImageColumn extends Column
         }
         $class = $this->circle ? 'rounded-full' : 'rounded-sm';
 
-        return "<img src=\"{$src}\" class=\"h-8 w-8 object-cover {$class}\" />";
+        return new HtmlString('<img src="' . e($src) . "\" class=\"h-8 w-8 object-cover {$class}\" />");
     }
 }
