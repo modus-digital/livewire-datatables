@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ModusDigital\LivewireDatatables\Columns;
 
 use Closure;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 
 class TextColumn extends Column
@@ -80,11 +81,11 @@ class TextColumn extends Column
         }
 
         if ($badge) {
-            return view('livewire-datatables::partials.badge', [
+            return new HtmlString(view('livewire-datatables::partials.badge', [
                 'value' => $value,
                 'color' => $color,
                 'fullWidth' => $this->fullWidth,
-            ])->render();
+            ])->render());
         }
 
         return $value;

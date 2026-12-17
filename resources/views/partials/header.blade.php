@@ -36,7 +36,7 @@
                 ])>
                 @if($action->getIcon())
                     <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                        {!! $action->getIcon() !!}
+                        {{ $action->getIcon() }}
                     </svg>
                 @endif
                 {{ $action->getLabel() }}

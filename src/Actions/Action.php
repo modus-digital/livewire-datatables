@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ModusDigital\LivewireDatatables\Actions;
 
 use Closure;
+use Illuminate\Contracts\Support\Htmlable;
 
 class Action
 {
@@ -12,7 +13,7 @@ class Action
 
     protected string $label;
 
-    protected ?string $icon = null;
+    protected string|Htmlable|null $icon = null;
 
     protected string $class = '';
 
@@ -40,7 +41,11 @@ class Action
         return $this;
     }
 
-    public function icon(string $icon): self
+    /**
+     * Set the icon (inner SVG markup). Plain strings are escaped;
+     * pass an HtmlString to render trusted markup as-is.
+     */
+    public function icon(string|Htmlable $icon): self
     {
         $this->icon = $icon;
 
@@ -90,7 +95,7 @@ class Action
         return $this->label;
     }
 
-    public function getIcon(): ?string
+    public function getIcon(): string|Htmlable|null
     {
         return $this->icon;
     }

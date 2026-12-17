@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ModusDigital\LivewireDatatables\Columns;
 
 use Closure;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 
 class IconColumn extends Column
@@ -47,8 +48,8 @@ class IconColumn extends Column
             }
         }
 
-        $countHtml = $count !== null ? "<span class=\"ml-1 text-xs\">{$count}</span>" : '';
+        $countHtml = $count !== null ? '<span class="ml-1 text-xs">' . e($count) . '</span>' : '';
 
-        return "<span class=\"inline-flex items-center\">{$icon}{$countHtml}</span>";
+        return new HtmlString("<span class=\"inline-flex items-center\">{$icon}{$countHtml}</span>");
     }
 }

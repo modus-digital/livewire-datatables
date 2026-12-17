@@ -93,5 +93,45 @@ it('renderCell gebruikt view als set', function () {
 
     $html = $table->renderCell($column, $record);
 
-    expect($html)->toContain('Jane');
+    expect((string) $html)->toContain('Jane');
+});
+
+it('renderCell escapes cell values by default', function () {
+    $table = new DummyHasColumnsTable;
+    $record = new DummyUserModel;
+    $record->first_name = '<script>alert(1)</script>';
+
+    $html = (string) $table->renderCell(Column::make('first_name'), $record);
+
+    expect($html)->not->toContain('<script>')
+        ->and($html)->toContain('&lt;script&gt;');
+});
+
+it('renderCell escapes output of format callbacks unless html is opted in', function () {
+    $table = new DummyHasColumnsTable;
+    $record = new DummyUserModel;
+    $record->first_name = 'Jane';
+
+    $plain = Column::make('first_name')->format(fn ($value) => "<b>{$value}</b>");
+    $html = Column::make('first_name')->format(fn ($value) => "<b>{$value}</b>")->html();
+    $htmlString = Column::make('first_name')->format(fn ($value) => new \Illuminate\Support\HtmlString("<i>{$value}</i>"));
+
+    expect((string) $table->renderCell($plain, $record))->toBe('&lt;b&gt;Jane&lt;/b&gt;')
+        ->and((string) $table->renderCell($html, $record))->toBe('<b>Jane</b>')
+        ->and((string) $table->renderCell($htmlString, $record))->toBe('<i>Jane</i>');
+});
+
+it('renderCell escapes data inside badge, icon and image columns', function () {
+    $table = new DummyHasColumnsTable;
+    $record = new DummyUserModel;
+    $record->first_name = '<img src=x onerror=alert(1)>';
+    $record->count = '<script>1</script>';
+
+    $badge = (string) $table->renderCell(\ModusDigital\LivewireDatatables\Columns\TextColumn::make('first_name')->badge(), $record);
+    $image = (string) $table->renderCell(\ModusDigital\LivewireDatatables\Columns\ImageColumn::make('first_name'), $record);
+    $icon = (string) $table->renderCell(\ModusDigital\LivewireDatatables\Columns\IconColumn::make('first_name')->icon('fa-x')->count('count'), $record);
+
+    expect($badge)->toContain('<span')->not->toContain('<img src=x')
+        ->and($image)->toStartWith('<img src="')->not->toContain('<img src=x')
+        ->and($icon)->toContain('<i class="fa-x">')->not->toContain('<script>');
 });

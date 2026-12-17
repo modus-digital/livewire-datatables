@@ -24,7 +24,7 @@
                     @if($column->getWidth()) style="width: {{ $column->getWidth() }}" @endif>
                     <div @class(['truncate' => $column->getWidth()]) @if($column->getWidth())
                     style="max-width: {{ $column->getWidth() }}" @endif>
-                        {!! $this->renderCell($column, $row) !!}
+                        {{ $this->renderCell($column, $row) }}
                     </div>
                 </td>
             @endforeach

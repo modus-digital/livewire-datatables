@@ -180,6 +180,12 @@ Column::make('Name')
     ->format(fn ($value, $record) => strtoupper((string) $value));
 ```
 
+Celwaarden worden standaard ge-escaped. Wil je bewust ruwe HTML tonen, gebruik dan `->html()` (alleen voor vertrouwde waarden) of geef een `Illuminate\Support\HtmlString` terug uit `->format()`. Hetzelfde geldt voor `Action::icon()`: een gewone string wordt ge-escaped, een `HtmlString` wordt als SVG-markup gerenderd.
+
+```php
+Column::make('Website')->format(fn ($value) => '<a href="' . e($value) . '">' . e($value) . '</a>')->html();
+```
+
 #### TextColumn
 
 Extra’s voor tekstweergave:

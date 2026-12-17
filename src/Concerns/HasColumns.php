@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace ModusDigital\LivewireDatatables\Concerns;
 
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Collection;
+use Illuminate\Support\HtmlString;
 use ModusDigital\LivewireDatatables\Columns\Column;
 
 trait HasColumns
@@ -126,7 +128,7 @@ trait HasColumns
     /**
      * Render cell value for a column.
      */
-    public function renderCell(Column $column, mixed $record): mixed
+    public function renderCell(Column $column, mixed $record): Htmlable
     {
         $value = $column->getValue($record);
 
@@ -134,13 +136,21 @@ trait HasColumns
         $view = $column->getView();
 
         if ($view) {
-            return view($view, [
+            return new HtmlString(view($view, [
                 'record' => $record,
                 'value' => $value,
-            ])->render();
+            ])->render());
         }
 
-        return $value;
+        if ($value instanceof Htmlable) {
+            return $value;
+        }
+
+        if ($column->isHtml()) {
+            return new HtmlString((string) $value);
+        }
+
+        return new HtmlString(e($value));
     }
 
     /**
